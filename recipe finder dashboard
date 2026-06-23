@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modern To-Do Task Manager</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    padding:20px;
+}
+
+.container{
+    width:100%;
+    max-width:500px;
+    background:white;
+    border-radius:20px;
+    padding:30px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.input-box{
+    display:flex;
+    gap:10px;
+}
+
+.input-box input{
+    flex:1;
+    padding:12px;
+    border:2px solid #ddd;
+    border-radius:10px;
+    outline:none;
+}
+
+.input-box button{
+    padding:12px 18px;
+    border:none;
+    background:#667eea;
+    color:white;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.input-box button:hover{
+    background:#5563d6;
+}
+
+.filters{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin:20px 0;
+}
+
+.filters button{
+    padding:8px 14px;
+    border:none;
+    border-radius:8px;
+    cursor:pointer;
+    background:#eee;
+}
+
+.filters button.active{
+    background:#667eea;
+    color:white;
+}
+
+ul{
+    list-style:none;
+}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f7f7f7;
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:10px;
+}
+
+.task.completed span{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.task-actions button{
+    border:none;
+    padding:6px 10px;
+    margin-left:5px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.complete{
+    background:#22c55e;
+    color:white;
+}
+
+.delete{
+    background:#ef4444;
+    color:white;
+}
+
+.stats{
+    margin-top:15px;
+    text-align:center;
+    color:#555;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>📝 To-Do Task Manager</h1>
+
+    <div class="input-box">
+        <input type="text" id="taskInput" placeholder="Add a new task...">
+        <button onclick="addTask()">Add</button>
+    </div>
+
+    <div class="filters">
+        <button class="active" onclick="filterTasks('all',this)">All</button>
+        <button onclick="filterTasks('active',this)">Active</button>
+        <button onclick="filterTasks('completed',this)">Completed</button>
+    </div>
+
+    <ul id="taskList"></ul>
+
+    <div class="stats">
+        Total Tasks: <span id="count">0</span>
+    </div>
+</div>
+
+<script>
+let tasks = [];
+let currentFilter = "all";
+
+function addTask(){
+    const input = document.getElementById("taskInput");
+    const text = input.value.trim();
+
+    if(text === ""){
+        alert("Please enter a task");
+        return;
+    }
+
+    tasks.push({
+        id: Date.now(),
+        text:text,
+        completed:false
+    });
+
+    input.value = "";
+    renderTasks();
+}
+
+function renderTasks(){
+    const taskList = document.getElementById("taskList");
+    taskList.innerHTML = "";
+
+    let filtered = tasks.filter(task=>{
+        if(currentFilter==="active") return !task.completed;
+        if(currentFilter==="completed") return task.completed;
+        return true;
+    });
+
+    filtered.forEach(task=>{
+        const li = document.createElement("li");
+        li.className = task.completed ? "task completed" : "task";
+
+        li.innerHTML = `
+            <span>${task.text}</span>
+            <div class="task-actions">
+                <button class="complete"
+                    onclick="toggleTask(${task.id})">
+                    ${task.completed ? "Undo" : "Done"}
+                </button>
+
+                <button class="delete"
+                    onclick="deleteTask(${task.id})">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        taskList.appendChild(li);
+    });
+
+    document.getElementById("count").textContent = tasks.length;
+}
+
+function toggleTask(id){
+    tasks = tasks.map(task =>
+        task.id === id
+        ? {...task, completed: !task.completed}
+        : task
+    );
+    renderTasks();
+}
+
+function deleteTask(id){
+    tasks = tasks.filter(task => task.id !== id);
+    renderTasks();
+}
+
+function filterTasks(type,btn){
+    currentFilter = type;
+
+    document.querySelectorAll(".filters button")
+    .forEach(button => button.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    renderTasks();
+}
+</script>
+
+</body>
+</html>
